@@ -1,47 +1,51 @@
-// MyGame - Example implementation of Game interface
- 
 import { Game, GameFramework } from "./index.js";
- 
-class MyGame extends Game {
-    private readonly width: number = 800;
-    private readonly height: number = 600;
+
+class rectangle {
+    private x: number;
+    private y: number;
+    constructor(x: number, y: number) {
+        this.x = x;
+        this.y = y;
+    }
+
+    private speedX: number = 100;
+    private speedY: number = 50;
     private readonly size: number = 50;
- 
-    
-    private blocks = [
-        { x: 0,   y: 0, speedX: 100,  speedY: 100, color: "purple" },
-        { x: 700, y: 0, speedX: -150, speedY: 80,  color: "pink" },
-    ];
- 
-    init(): void {
- 
+
+    public update(deltaTime: number, width: number, height: number): void {
+        this.x += deltaTime * this.speedX;
+        this.y += deltaTime * this.speedY;
+
+        if (this.x < 0 || this.x > width - this.size) this.speedX *= -1;
+        if (this.y < 0 || this.y > height - this.size) this.speedY *= -1;
     }
- 
-    update(deltaTime: number): void {
-        for (const b of this.blocks) {
-            b.x += deltaTime * b.speedX;
-            b.y += deltaTime * b.speedY;
- 
-            // Linke / rechte Wand
-            if (b.x < 0)                       { b.x = 0;                       b.speedX = Math.abs(b.speedX); }
-            if (b.x > this.width - this.size)  { b.x = this.width - this.size;  b.speedX = -Math.abs(b.speedX); }
- 
-            // Obere / untere Wand
-            if (b.y < 0)                       { b.y = 0;                       b.speedY = Math.abs(b.speedY); }
-            if (b.y > this.height - this.size) { b.y = this.height - this.size; b.speedY = -Math.abs(b.speedY); }
-        }
-    }
- 
-    render(ctx: CanvasRenderingContext2D): void {
-        ctx.clearRect(0, 0, this.width, this.height); // Clear the canvas
-        for (const b of this.blocks) {
-            ctx.fillStyle = b.color;
-            ctx.fillRect(b.x, b.y, this.size, this.size);
-        }
+
+    public render(ctx: CanvasRenderingContext2D): void {
+        ctx.fillStyle = "red";
+        ctx.fillRect(this.x, this.y, this.size, this.size);
     }
 }
- 
+
+class MyGame extends Game {
+    private myRect1: rectangle = new rectangle(0, 0);
+    private myRect2: rectangle = new rectangle(100, 100);
+    private readonly width: number = 800;
+    private readonly height: number = 400;
+
+    init(): void {}
+
+    update(deltaTime: number): void {
+        this.myRect1.update(deltaTime, this.width, this.height);
+        this.myRect2.update(deltaTime, this.width, this.height);
+    }
+
+    render(ctx: CanvasRenderingContext2D): void {
+        ctx.clearRect(0, 0, this.width, this.height);
+        this.myRect1.render(ctx);
+        this.myRect2.render(ctx);
+    }
+}
+
 const game = new MyGame();
-const framework = new GameFramework(game, 800, 600, "canvas");
+const framework = new GameFramework(game, 800, 400, "canvas");
 framework.start();
-console.log("test");

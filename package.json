@@ -1,7 +1,7 @@
 {
     "scripts": {
         "build": "tsc -p tsconfig.json",
-        "dev": "tsc --watch",
+        "watch": "tsc --watch",
         "format": "prettier --write ."
     },
     "devDependencies": {
