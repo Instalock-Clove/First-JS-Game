@@ -7,7 +7,7 @@ class MyGame extends Game {
     private readonly height: number = 600;
     private readonly size: number = 50;
  
-    // Jeder Block ist nur ein einfaches Objekt mit Position, Geschwindigkeit und Farbe
+    
     private blocks = [
         { x: 0,   y: 0, speedX: 100,  speedY: 100, color: "purple" },
         { x: 700, y: 0, speedX: -150, speedY: 80,  color: "pink" },
