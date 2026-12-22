@@ -2,10 +2,12 @@
     "scripts": {
         "build": "tsc -p tsconfig.json",
         "watch": "tsc --watch",
-        "format": "prettier --write ."
+        "format": "prettier --write .",
+        "test": "vitest run --exclude \"dist/**\""
     },
     "devDependencies": {
-        "prettier": "^3.8.3"
+        "prettier": "^3.8.3",
+        "vitest": "^3.2.7"
     },
     "prettier": {
         "semi": true,

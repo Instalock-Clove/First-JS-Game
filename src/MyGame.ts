@@ -1,27 +1,44 @@
 import { Game, GameFramework } from "./index.js";
 
-class circle {
-    private x: number;
-    private y: number;
-    private color: string;
-    private radius: number;
-    constructor(x: number, y: number, color:string = "red", radius:number = 25) {
+abstract class Shape {
+    protected x: number;
+    protected y: number;
+    protected color: string;
+    protected speedX: number = 100;
+    protected speedY: number = 50;
+
+    constructor(x: number, y: number, color: string = "red") {
         this.x = x;
         this.y = y;
         this.color = color;
-        this.radius = radius;
     }
-   
-    private speedX: number = 100;
-    private speedY: number = 50;
+
+    protected abstract getSize(): number;
 
     public update(deltaTime: number, width: number, height: number): void {
         this.x += deltaTime * this.speedX;
         this.y += deltaTime * this.speedY;
 
-        if (this.x < 0 || this.x > width - this.radius * 2) this.speedX *= -1;
-        if (this.y < 0 || this.y > height - this.radius * 2) this.speedY *= -1;
+        const size = this.getSize();
+        if (this.x < 0 || this.x > width - size) this.speedX *= -1;
+        if (this.y < 0 || this.y > height - size) this.speedY *= -1;
     }
+
+    public abstract render(ctx: CanvasRenderingContext2D): void;
+}
+
+class circle extends Shape {
+    private radius: number;
+
+    constructor(x: number, y: number, color: string = "red", radius: number = 25) {
+        super(x, y, color);
+        this.radius = radius;
+    }
+
+    protected getSize(): number {
+        return this.radius * 2;
+    }
+
     public render(ctx: CanvasRenderingContext2D): void {
         ctx.beginPath();
         ctx.fillStyle = this.color;
@@ -30,26 +47,15 @@ class circle {
     }
 }
 
-class rectangle {
-    private x: number;
-    private y: number;
-    private color: string;
-    constructor(x: number, y: number, color:string = "red") {
-        this.x = x;
-        this.y = y;
-        this.color = color;
-    }
-
-    private speedX: number = 100;
-    private speedY: number = 50;
+class rectangle extends Shape {
     private readonly size: number = 50;
 
-    public update(deltaTime: number, width: number, height: number): void {
-        this.x += deltaTime * this.speedX;
-        this.y += deltaTime * this.speedY;
+    constructor(x: number, y: number, color: string = "red") {
+        super(x, y, color);
+    }
 
-        if (this.x < 0 || this.x > width - this.size) this.speedX *= -1;
-        if (this.y < 0 || this.y > height - this.size) this.speedY *= -1;
+    protected getSize(): number {
+        return this.size;
     }
 
     public render(ctx: CanvasRenderingContext2D): void {
@@ -59,25 +65,27 @@ class rectangle {
 }
 
 class MyGame extends Game {
-    private myRect1: rectangle = new rectangle(0, 0, "purple");
-    private myRect2: rectangle = new rectangle(100, 100, "blue");
-    private myCircle: circle = new circle(200, 200, "green", 25);
+    private shapes: Shape[] = [];
     private readonly width: number = 800;
     private readonly height: number = 400;
 
-    init(): void {}
+    init(): void {
+        this.shapes.push(new rectangle(0, 0, "purple"));
+        this.shapes.push(new rectangle(100, 100, "blue"));
+        this.shapes.push(new circle(200, 200, "green", 25));
+    }
 
     update(deltaTime: number): void {
-        this.myRect1.update(deltaTime, this.width, this.height);
-        this.myRect2.update(deltaTime, this.width, this.height);
-        this.myCircle.update(deltaTime, this.width, this.height);
+        for (const shape of this.shapes) {
+            shape.update(deltaTime, this.width, this.height);
+        }
     }
 
     render(ctx: CanvasRenderingContext2D): void {
         ctx.clearRect(0, 0, this.width, this.height);
-        this.myRect1.render(ctx);
-        this.myRect2.render(ctx);
-        this.myCircle.render(ctx);
+        for (const shape of this.shapes) {
+            shape.render(ctx);
+        }
     }
 }
 
